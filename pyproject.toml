@@ -1,0 +1,25 @@
+[project]
+name = "mmdevops"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "dengyouf",email = "dengyouf@gmail.com"}
+]
+requires-python = ">=3.13"
+dependencies = [
+    "django (<5.0)",
+    "pymysql (>=1.2.0,<2.0.0)",
+    "djangorestframework (>=3.17.1,<4.0.0)",
+    "djangorestframework-simplejwt (>=5.5.1,<6.0.0)",
+    "django-filter (<25.0)"
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[[tool.poetry.source]]
+name = "mirrors"
+url = "https://mirrors.tuna.tsinghua.edu.cn/pypi/web/simple/"
+priority = "primary"
