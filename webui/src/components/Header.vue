@@ -2,10 +2,10 @@
     <div class="custom-header">
         <el-header>
             <div class="header-left">
-                <el-icon v-if="!isCollapse" class="toggle-menu" @click="toggleCollapse">
+                <el-icon v-show="isCollapse" class="toggle-menu" @click="isCollapse = !isCollapse">
                     <Expand />
                 </el-icon>
-                <el-icon v-if="isCollapse" class="toggle-menu" @click="toggleCollapse">
+                <el-icon v-show="!isCollapse" class="toggle-menu" @click="isCollapse = !isCollapse">
                     <Fold />
                 </el-icon>
                 <span class="breadcrumb">首页 / 考勤管理</span>
@@ -16,19 +16,20 @@
                         <Bell />
                     </el-icon>
                 </el-badge>
-                <el-dropdown>
+                <el-dropdown @command="handleCommand">
                     <div class="user-info">
                         <el-avatar :size="32" src="https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png" />
-                        <span class="username">管理员</span>
+                        <!-- <span class="username">{{ userinfo.user.username }}</span> -->
+                        <span class="username">{{ userStore.getUserInfo }}</span>
                         <el-icon>
                             <ArrowDown />
                         </el-icon>
                     </div>
                     <template #dropdown>
                         <el-dropdown-menu>
-                            <el-dropdown-item>个人中心</el-dropdown-item>
-                            <el-dropdown-item>修改密码</el-dropdown-item>
-                            <el-dropdown-item divided @click="logoutBtn">退出登录</el-dropdown-item>
+                            <!-- <el-dropdown-item>个人中心</el-dropdown-item> -->
+                            <el-dropdown-item command="chpwd">修改密码</el-dropdown-item>
+                            <el-dropdown-item divided command="logout">退出登录</el-dropdown-item>
                         </el-dropdown-menu>
                     </template>
                 </el-dropdown>
@@ -39,17 +40,57 @@
 
 <script setup>
 import { Fold } from '@element-plus/icons-vue'
+import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
 
 const isCollapse = ref(false)
-const toggleCollapse = () => {
-    console.log('*****isCollapse*****', isCollapse.value)
-    isCollapse.value = !isCollapse.value
+defineExpose({ isCollapse })
+
+// const props = defineProps(['menu'])
+// const isCollapse = computed(() => {
+//     return props.menu
+// })
+
+// const logoutBtn = () => {
+//     localStorage.removeItem('token')
+//     router.push('/login')
+// }
+
+// props 实现父传子
+// const props = defineProps(['logout'])
+
+//  <!-- 自定义事件 -->
+const emits = defineEmits(['logout'])
+
+const handleCommand = (cmd) => {
+    switch (cmd) {
+        case 'chpwd':
+            console.log('chpwd')
+            break
+        case 'logout':
+            // console.log(props)
+            // props.logout()
+            emits('logout')
+            break
+        default:
+            break
+    }
 }
 
-const logoutBtn = () => {
-    localStorage.removeItem('token')
-    router.push('/login')
+const userinfo = reactive({ user: { id: 0, username: '' } })
+import { useUserStore } from '../stores/user'
+const userStore = useUserStore()
+const { proxy } = getCurrentInstance()
+const getUserInfo = async () => {
+    const response = await proxy.$http.$get(`/users/whoami/`)
+    // console.log(response)
+    userinfo.user = response
+    userStore.setUserInfo(userinfo.user)
 }
+
+getUserInfo()
+// onMounted(()=>{
+//     getUserInfo()
+// })
 </script>
 
 <style scoped>
@@ -130,5 +171,6 @@ const logoutBtn = () => {
 .username {
     font-size: 14px;
     font-weight: 500;
+    color: #ffffff;
 }
 </style>

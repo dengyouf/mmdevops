@@ -12,3 +12,5 @@ urlpatterns = [
     # path('token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('login/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
 ]+router.urls
+
+print(urlpatterns)

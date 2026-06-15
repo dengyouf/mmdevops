@@ -1,13 +1,13 @@
 <template>
     <div class="common-layout">
         <el-container>
-            <el-aside width="220px">
+            <el-aside :width="isCollapse ? '74px' : '220px'">
                 <div class="sidenav">
                     <div class="brand">
                         <div class="logo">
                             <img src="../src/assets/logo.png" alt="" />
                         </div>
-                        <div class="title">运维平台</div>
+                        <div class="title" v-show="!isCollapse">运维平台</div>
                     </div>
                 </div>
                 <div class="menu">
@@ -42,7 +42,11 @@
 
             <el-container>
                 <el-header>
-                    <Header></Header>
+                    <!-- <Header :menu="isCollapse"></Header> -->
+                    <!-- props -->
+                    <!-- <Header ref="headerRef" :logout="logoutBtn" /> -->
+                    <!-- 自定义事件 -->
+                    <Header ref="headerRef" @logout="logoutBtn" />
                 </el-header>
                 <el-main>
                     <router-view />
@@ -53,15 +57,25 @@
 </template>
 
 <script setup>
-import { getCurrentInstance, onMounted, ref, reactive } from 'vue'
+import { getCurrentInstance, onMounted, ref, reactive, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import Header from '../src/components/Header.vue'
+
+const headerRef = ref('header')
+const isCollapse = computed(() => {
+    return headerRef.value.isCollapse
+})
+
+
 
 const route = useRoute()
-const isCollapse = ref(false)
-
-const toggleCollapse = () => {
-    isCollapse.value = !isCollapse.value
-}
+// const isCollapse = ref(false)
+// setInterval(() => {
+//     isCollapse.value = !isCollapse.value
+// }, 3000)
+// const toggleCollapse = () => {
+//     isCollapse.value = !isCollapse.value
+// }
 
 const router = useRouter()
 const logoutBtn = () => {

@@ -1,12 +1,16 @@
+from urllib.request import Request
+
 from django.http import Http404
 from django_filters.rest_framework import filters
 from rest_framework.permissions import IsAdminUser, IsAuthenticated
+from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 from .models import UserProfile
 from .serializers import UserProfileSerializer
 from  utils.paginations import MyPageNumberPagination
 from django_filters.rest_framework import DjangoFilterBackend
 # from rest_framework import filters
+from rest_framework.decorators import  action
 
 
 from rest_framework.permissions import BasePermission
@@ -56,3 +60,10 @@ class UserViewSet(ModelViewSet):
     #     if username:
     #         queryset = self.queryset.filter(username__icontains=username)
     #     return queryset
+
+    # 现有的urls/列表页和详情页无法满足我们的需求，所以使用额外的装饰漆来装饰Viewset中的方法
+    @action(url_path='whoami',methods=['get'], detail=False, permission_classes=[IsAuthenticated])
+    def whoami(self,request:Request):
+        user:UserProfile = request.user
+        print(user.username, user.pk, user.email, user.phone)
+        return Response({"id": user.pk, 'username':user.username})
